@@ -177,10 +177,10 @@ class Gene:
             "size": len(self),
             "conjugation_systems": ",".join(
                 self.conjugation_systems
-            ) if self.conjugation_systems else None,
+            ).strip().strip(",") if self.conjugation_systems else None,
             "conjugation_rules": ",".join(
                 str(s) for s in self.conjugation_rules
-            ) if self.conjugation_rules else None,
+            ).strip().strip(",") if self.conjugation_rules else None,
             "phage": self.phage,
             "recombinase": self.recombinase,
             "genome_type": self.rtype(self.is_core),
