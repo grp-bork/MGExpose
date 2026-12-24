@@ -55,18 +55,22 @@ def read_recombinase_hits(f):
         lines = _in.readlines()
 
         fmt = None
-        if lines[0].startswith("##gff-version 3"):
+        line1 = lines[0].rstrip()
+        print(f"'{line1}'")
+        if line1.startswith("##gff-version 3"):
             fmt = "gff3"
-        elif lines[0].startswith("#unigene"):
+        elif line1.startswith("#unigene"):
             fmt = "mge_pred"
-        elif lines[0][0] == "#" and lines[0][0].endswith("domain number estimation ----"):
+        elif line1[0] == "#" and line1.endswith("domain number estimation ----"):
             fmt = "raw"
-        elif lines[0][0] != "#":
-            fields = re.split(r"\s+", lines[0])
+        elif line1[0] != "#":
+            fields = re.split(r"\s+", line1)
             if fields[1] == "-":
                 fmt = "raw"
             else:
                 fmt = "best"
+
+        print(f"FORMAT DETECTED: {fmt=}")
 
         for line in lines:
             line = line.strip()
