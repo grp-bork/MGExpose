@@ -125,6 +125,22 @@ class Gene:
         return start <= self.start <= self.end <= end
 
     @classmethod
+    def from_prodigal_fasta(cls, header, genome_id=None, species="unkown_species"):
+        # >k113_59718_1 # 2 # 328 # 1 # ID=3_1;partial=11;start_type=Edge;rbs_motif=None;rbs_spacer=None;gc_cont=0.431
+        sid, start, end, strand, attribs = header[1:].split(" # ")
+        attribs = dict(item.split("=") for item in attribs.strip(";").split(";"))
+        return cls(
+            id=sid,
+            genome=genome_id,
+            species=species,
+            contig=sid.rsplit("_", 1)[0],
+            start=int(start),
+            end=int(end),
+            strand="+" if strand == "1" else "-",
+            parent="NA",
+        )
+
+    @classmethod
     def from_gff(cls, *cols,):
         """ construct gene from gff record """
         attribs = dict(item.split("=") for item in cols[-1].strip(";").split(";"))
