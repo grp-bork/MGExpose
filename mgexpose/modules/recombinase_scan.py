@@ -1,13 +1,17 @@
 # pylint: disable=C0301,E0401,R0914
 """ Module to detect and annotate recombinases via pyhmmer. """
 
+import gzip
 import pathlib
 
 import pyhmmer
 
-from ...recombinases import MGE_ALIASES
-from ..gffio import read_prodigal_gff
-from ..readers import read_mge_rules
+from .gene_calling import run_pyrodigal
+from ..genes.gene import Gene
+from ..recombinases import MGE_ALIASES
+from ..rules.recombinases import get_recombinase_rules
+from ..utils.gffio import read_prodigal_gff
+from ..utils.readers import read_fasta
 
 
 RECOMBINASE_SCAN_HEADER = (
@@ -21,7 +25,7 @@ RECOMBINASE_SCAN_HEADER = (
 )
 
 
-def get_protein_coords(gff):
+def get_protein_coords_from_gff(gff):
     """ Read protein coordinates from gff. """
 
     proteins = {}
@@ -30,39 +34,65 @@ def get_protein_coords(gff):
         proteins[gene.id] = gene
     return proteins
 
+def get_protein_coords_from_prodigal_fasta(fasta):
+    """ Read protein coordinates from prodigal fasta headers. """
 
-def run_pyhmmer(args):
+    proteins = {}
+    for sid, _ in read_fasta(fasta):
+        gene = Gene.from_prodigal_fasta(sid)
+        proteins[gene.id] = gene
+    return proteins
+
+def recombinase_scan(args):
+    faa, gff = args.protein_fasta, args.protein_coords
+    has_genome_input = bool(args.genome_fasta)
+    has_proteome_input = faa and gff
+
+    if has_genome_input and has_proteome_input:
+        raise ValueError("Please specify either proteome input or genome input. Not both.")
+    if not has_genome_input and not has_proteome_input:
+        raise ValueError("Please specify either genome input (--genome_fasta) or proteome input (--protein_fasta & --protein_coords).")
+
+    if has_genome_input:
+        faa, _, gff = run_pyrodigal(args.genome_fasta, args.genome_id, args.output_dir, pr_meta=args.meta,)
+    
+    run_pyhmmer(faa, gff, args.genome_id, args.recombinase_hmms, args.output_dir,
+                mge_rules=args.mge_rules, threads=args.threads,)
+
+
+def run_pyhmmer(faa, genome_id, recombinase_hmms, output_dir, gff=None, mge_rules=None, threads=1,):
     """ Detect and annotate recombinases via pyhmmer. """
 
-    proteins = get_protein_coords(args.gff)
-
-    if args.mge_rules and pathlib.Path(args.mge_rules).is_file():
-        mge_rules = read_mge_rules(args.mge_rules, recombinase_scan=True)
+    proteins = {}
+    if gff is not None:
+        proteins = get_protein_coords_from_gff(gff)
     else:
-        raise ValueError("Cannot read mge_rules.")
+        proteins = get_protein_coords_from_prodigal_fasta(faa)
+
+    mge_rules = get_recombinase_rules(mge_rules, for_recombinase_scan=True,)
 
     with pyhmmer.easel.SequenceFile(
-        args.proteins_fasta,
+        faa,
         digital=True,
         alphabet=pyhmmer.easel.Alphabet.amino(),
     ) as seq_file:
         protein_seqs = list(seq_file)
-    with pyhmmer.plan7.HMMFile(args.recombinase_hmms) as hmm_file:
+    with pyhmmer.plan7.HMMFile(recombinase_hmms) as hmm_file:
         hmm_hits = list(
             pyhmmer.hmmsearch(
                 hmm_file,
                 protein_seqs,
-                cpus=args.threads,
+                cpus=threads,
                 backend="multiprocessing",
                 bit_cutoffs="gathering",
             )
         )
 
-    outpath = pathlib.Path(args.output_dir)
+    outpath = pathlib.Path(output_dir)
     outpath.mkdir(exist_ok=True, parents=True,)
 
     raw_table_out = open(
-        outpath / f"{args.genome_id}.recombinase_hmmsearch.out",
+        outpath / f"{genome_id}.recombinase_hmmsearch.out",
         "wb"
     )
 
@@ -81,11 +111,20 @@ def run_pyhmmer(args):
 
     if seen:
         recombinases = []
-        with open(
-            outpath / f"{args.genome_id}.recombinase_scan.tsv",
+        rscan_out = open(
+            outpath / f"{genome_id}.recombinase_scan.tsv",
             "wt",
             encoding="UTF-8",
-        ) as rscan_out:
+        )
+        rscan_faa = gzip.open(
+            outpath / f"{genome_id}.recombinases.faa.gz",
+            "wt",
+            encoding="UTF-8",
+        )
+
+        protein_seqs = {seq.name: seq for seq in protein_seqs} 
+
+        with rscan_out, rscan_faa:
             print(*RECOMBINASE_SCAN_HEADER, sep="\t", file=rscan_out)
 
             for protein_id, (score, domain, hit) in sorted(seen.items()):
@@ -115,33 +154,40 @@ def run_pyhmmer(args):
                     file=rscan_out,
                 )
 
+                protein = protein_seqs.get(protein_id)
+                if protein is not None:
+                    protein.description = f"{recombinase} # {hmm_name}  # {','.join(mges)} # {hit.evalue} # {hit.score} # {confidence}"
+                    protein.write(rscan_faa)                
+
                 protein = proteins.get(protein_id)
                 if protein is not None:
                     mge_attribs = ";".join(
                         f"{k}={str(v).replace(';', ',')}"
                         for k, v in zip(
-                            ("recombinase", "PFAM", "predicted_mge", "evalue", "score", "confidence",),
-                            (recombinase, hmm_name, ",".join(mges), hit.evalue, hit.score, confidence,)
+                            ("ID", "recombinase", "PFAM", "predicted_mge", "evalue", "score", "confidence",),
+                            (protein_id, recombinase, hmm_name, ",".join(mges), hit.evalue, hit.score, confidence,)
                         )
                     )
-                    # attrib_str = ";".join(f"{item[0]}={item[1]}" for item in protein.attribs.items() if item[1])
                     recombinases.append(
                         (
                             protein_id[:protein_id.rfind("_")],
-                            "proMGE_recombinase_scan",
+                            "mgexpose",
                             "gene",
                             protein.start,
                             protein.end,
                             f"{hit.score:.5f}",
                             protein.strand,
                             ".",
-                            # ";".join((mge_attribs, attrib_str,))
                             mge_attribs,
                         )
                     )
 
+
+
+        print(*recombinases, sep="\n")
+
         with open(
-            outpath / f"{args.genome_id}.recombinase_scan.gff3",
+            outpath / f"{genome_id}.recombinase_scan.gff3",
             "wt",
             encoding="UTF-8",
         ) as rscan_gff:
