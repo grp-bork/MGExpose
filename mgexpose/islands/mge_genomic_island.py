@@ -94,7 +94,7 @@ class MgeGenomicIsland(AnnotatedGenomicIsland):
                     for k, v in sorted(self.recombinases.items())
                 )
                 if self.recombinases else "",
-                self.name,
+                str(self.name),
             )
         )
 
