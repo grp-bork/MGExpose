@@ -50,7 +50,8 @@ def reannotate(args):
 
             # extract and reannotate the island's genes
             genes = GeneSet.from_island(
-                island, composite_gene_ids=args.annotation_mode == "raw_islands",
+                #island, composite_gene_ids=args.annotation_mode == "raw_islands",
+                island, composite_gene_ids=args.source_db != "PG3",
             )
             _ = genes.annotate(
                 annotations, gene_info_out, with_header=ct == 0, gffstream=gene_info_gff,
