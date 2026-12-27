@@ -18,7 +18,7 @@ from ...utils.readers import (
 
 
 def annotate_genes(args):
-
+    """ Run gene annotations. """
     genes = GeneSet.from_file(
         args.input_genes,
         genome_id=args.genome_id,
@@ -72,7 +72,7 @@ def compile_annotations(args, multi_run=False,):
                 recombinases=recombinases,
             )
         )
-    
+
     if getattr(args, "conjugation_data", None,):  # and getattr(args, "conjugation_rules", None,):
 
         conjugation_systems = parse_macsyfinder_report(
@@ -87,8 +87,8 @@ def compile_annotations(args, multi_run=False,):
                 conjugation_systems=conjugation_systems,
             )
         )
-    
-    if getattr(args, "phage_and_cargo_data", None,):  # and getattr(args, "phage_filter_terms", None,):
+
+    if getattr(args, "phage_and_cargo_data", None,):
 
         which = {"phage": True, "cargo": True,}
         if args.phage_filter_terms == "cargo_only":

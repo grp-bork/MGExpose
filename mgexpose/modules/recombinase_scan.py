@@ -44,6 +44,7 @@ def get_protein_coords_from_prodigal_fasta(fasta):
     return proteins
 
 def recombinase_scan(args):
+    """ Run recombinase scan. """
     faa, gff = args.protein_fasta, args.protein_coords
     has_genome_input = bool(args.genome_fasta)
     has_proteome_input = faa and gff
@@ -55,7 +56,7 @@ def recombinase_scan(args):
 
     if has_genome_input:
         faa, _, gff = run_pyrodigal(args.genome_fasta, args.genome_id, args.output_dir, pr_meta=args.meta,)
-    
+
     run_pyhmmer(faa, gff, args.genome_id, args.recombinase_hmms, args.output_dir,
                 mge_rules=args.mge_rules, threads=args.threads,)
 
@@ -122,7 +123,7 @@ def run_pyhmmer(faa, genome_id, recombinase_hmms, output_dir, gff=None, mge_rule
             encoding="UTF-8",
         )
 
-        protein_seqs = {seq.name: seq for seq in protein_seqs} 
+        protein_seqs = {seq.name: seq for seq in protein_seqs}
 
         with rscan_out, rscan_faa:
             print(*RECOMBINASE_SCAN_HEADER, sep="\t", file=rscan_out)
@@ -157,7 +158,7 @@ def run_pyhmmer(faa, genome_id, recombinase_hmms, output_dir, gff=None, mge_rule
                 protein = protein_seqs.get(protein_id)
                 if protein is not None:
                     protein.description = f"{recombinase} # {hmm_name}  # {','.join(mges)} # {hit.evalue} # {hit.score} # {confidence}"
-                    protein.write(rscan_faa)                
+                    protein.write(rscan_faa)
 
                 protein = proteins.get(protein_id)
                 if protein is not None:

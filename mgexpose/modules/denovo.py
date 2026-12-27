@@ -1,8 +1,7 @@
 """ module docstring """
 import os
 
-from ..genes.annotation.annotate import annotate_genes, compile_annotations
-from ..genes.geneset import GeneSet
+from ..genes.annotation.annotate import annotate_genes
 from ..islands.island_processing import annotate_islands, evaluate_islands, prepare_islands
 from ..rules.recombinases import get_recombinase_rules
 from ..utils.readers import read_precomputed_islands
@@ -76,7 +75,7 @@ def denovo(args):
                 #     args.output_dir,
                 #     f"{args.genome_id}.mge_islands"
                 # )
-            
+
                 # gff_outstream = open(
                 #     f"{out_prefix}.gff3",
                 #     "wt",
@@ -85,4 +84,7 @@ def denovo(args):
             gff = os.path.join(args.output_dir, f"{args.genome_id}.mge_islands.gff3")
             fna = os.path.join(args.output_dir, f"{args.genome_id}.mge_islands.fna.gz")
 
-            write_islands(mge_islands, gff, genome_fasta=args.genome_fasta, source_db=args.source_db, fna=fna)
+            write_islands(
+                mge_islands, gff,
+                genome_fasta=args.genome_fasta, source_db=args.source_db, fna=fna
+            )

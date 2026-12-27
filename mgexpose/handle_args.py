@@ -1,4 +1,4 @@
-# pylint: disable=R0915
+# pylint: disable=R0913,R0915,R0917
 """ Module for argument handling """
 
 import argparse
@@ -7,7 +7,14 @@ import logging
 from . import __version__
 
 
-def add_data_args(ap, with_recombinases=True, with_species=True, with_conjugation_data=True, with_phage_and_cargo_data=True, with_cluster_data=True,):
+def add_data_args(
+    ap,
+    with_recombinases=True,
+    with_species=True,
+    with_conjugation_data=True,
+    with_phage_and_cargo_data=True,
+    with_cluster_data=True,
+):
     """
     Set up data arguments shared by different modules.
     """
@@ -44,7 +51,11 @@ def add_data_args(ap, with_recombinases=True, with_species=True, with_conjugatio
 
     if with_cluster_data:
         ap.add_argument("--cluster_data", type=str)
-        ap.add_argument("--cluster_type", choices=("y_spire", "y_denovo", "trec", "pg3_denovo", "pg3_precomputed",), default="y_denovo")
+        ap.add_argument(
+            "--cluster_type",
+            choices=("y_spire", "y_denovo", "trec", "pg3_denovo", "pg3_precomputed",),
+            default="y_denovo"
+        )
         # ap.add_argument(
         #     "--use_y_clusters",
         #     action="store_true",
@@ -96,7 +107,13 @@ def handle_args(args):
 
     parent_subparser = argparse.ArgumentParser(add_help=False)
     parent_subparser.add_argument("--output_dir", "-o", type=str, default=".")
-    parent_subparser.add_argument("--source_db", "--dbformat", dest="source_db", type=str, choices=("PG3", "SPIRE"))
+    parent_subparser.add_argument(
+        "--source_db",
+        "--dbformat",
+        dest="source_db",
+        type=str,
+        choices=("PG3", "SPIRE")
+    )
     parent_subparser.add_argument("--dump_intermediate_steps", action="store_true")  # deprecated
     parent_subparser.add_argument(
         "--output_suffix", type=str, default="mge_islands",
@@ -172,6 +189,11 @@ def handle_args(args):
         type=str, choices=("mges", "raw_islands", "genes"), default="mges",
     )
 
+    reannotate_ap.add_argument(
+        "--keep_non_mobile_islands",
+        action="store_true",
+    )
+
     reannotate_ap.set_defaults(func=None)  # TODO
 
     # reannotate_ap.add_argument("--recombinase_hits", type=str)
@@ -227,7 +249,7 @@ def handle_args(args):
         help="Compute gene hashes.",
         parents=(parent_subparser,),
     )
-    
+
     gene_hashing_ap.add_argument("genes_fasta", type=str)
     gene_hashing_ap.add_argument("genome_id", type=str)
     gene_hashing_ap.set_defaults(func=None)  # TODO
@@ -240,7 +262,14 @@ def handle_args(args):
     )
 
     island_calling_ap.add_argument("genome_id", type=str)
-    add_data_args(island_calling_ap, with_recombinases=False, with_species=False, with_conjugation_data=False, with_phage_and_cargo_data=False, with_cluster_data=True,)
+    add_data_args(
+        island_calling_ap,
+        with_recombinases=False,
+        with_species=False,
+        with_conjugation_data=False,
+        with_phage_and_cargo_data=False,
+        with_cluster_data=True,
+    )
 
     island_calling_ap.set_defaults(func=None)  # TODO
 

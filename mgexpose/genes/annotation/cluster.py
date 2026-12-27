@@ -1,4 +1,4 @@
-# pylint: disable=R0913,R0914,R0917
+# pylint: disable=R0912,R0913,R0914,R0917
 """ Module to process gene clustering output. """
 
 import logging
@@ -29,7 +29,7 @@ def add_clusters_trec_format(fn, genes, genome_id=None, core_threshold=0.95,):
     for n_genes, (gene_id, cluster_id, m, n, occ) in enumerate(parse_db_clusters(fn), start=1):
 
         gene = genes.get(gene_id.replace(genome_id + "_", ""))
-        
+
         logger.info(
             "Checking cluster %s gene %s... %s",
             str(cluster_id), gene_id, str(gene),

@@ -286,4 +286,4 @@ class GenomicIsland:
         return island
 
     def get_genes(self):
-            yield from sorted(self.genes, key=lambda g: (g.start, g.end,))
+        yield from sorted(self.genes, key=lambda g: (g.start, g.end,))

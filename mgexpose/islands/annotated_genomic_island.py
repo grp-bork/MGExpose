@@ -58,7 +58,7 @@ class AnnotatedGenomicIsland(GenomicIsland):
                     try:
                         _, system = system.split(":")
                     except ValueError:
-                        txssscan_signal = system.upper()[:4] in ("CONJ", "T4SS",)                        
+                        txssscan_signal = system.upper()[:4] in ("CONJ", "T4SS",)
                     else:
                         conjscan_signal = system.split("/")[1].split("_")[0] in ("dCONJ", "T4SS", "MOB",)
                     has_mandatory_system |= (conjscan_signal or txssscan_signal)

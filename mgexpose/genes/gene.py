@@ -53,6 +53,7 @@ class Gene:
     CLUSTER_ANNOTATIONS = ("cluster", "is_core",)
 
     def liftover(self, other, with_recombinase=False, with_cluster=False, with_eggnog=False,):
+        """ Lifts over annotation of matching genes. """
         if with_recombinase:
             self.recombinase = other.recombinase
         if with_cluster:
@@ -126,6 +127,7 @@ class Gene:
 
     @classmethod
     def from_prodigal_fasta(cls, header, genome_id=None, species="unkown_species"):
+        """ Reads genes from prodigal fasta headers. """
         # >k113_59718_1 # 2 # 328 # 1 # ID=3_1;partial=11;start_type=Edge;rbs_motif=None;rbs_spacer=None;gc_cont=0.431
         sid, start, end, strand, attribs = header[1:].split(" # ")
         attribs = dict(item.split("=") for item in attribs.strip(";").split(";"))

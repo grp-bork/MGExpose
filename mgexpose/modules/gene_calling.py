@@ -1,7 +1,6 @@
 # pylint: disable=E0401
 """ Module for gene calling with pyrodigal. """
 
-import hashlib
 import pathlib
 
 from io import StringIO
@@ -13,7 +12,7 @@ from ..utils import compute_hash
 
 
 def gene_calling(args):
-
+    """ Calle genes. """
     if not args.genome_fasta:
         raise ValueError("Please specify genome input.")
 
@@ -46,7 +45,7 @@ def run_pyrodigal(genome_fasta, genome_id, output_dir, pr_meta=False,):
             genes.write_genes(ffn_out, sid)
 
             buf = StringIO()
-            
+
             genes.write_gff(buf, sid, full_id=False,)
 
             # genes.write_gff(gff_out, sid, full_id=False,)

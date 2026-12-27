@@ -59,16 +59,17 @@ def reannotate(args):
 
             # reevaluate annotations and reclassify the island
             island.update_recombinases()
-            annotated_island = AnnotatedGenomicIsland.from_island(island)
-            mge_island = MgeGenomicIsland.from_island(annotated_island)
-            mge_island.evaluate_recombinases(get_recombinase_rules(args.mge_rules))
+            if island.recombinases or args.keep_non_mobile_islands:
+                annotated_island = AnnotatedGenomicIsland.from_island(island)
+                mge_island = MgeGenomicIsland.from_island(annotated_island)
+                mge_island.evaluate_recombinases(get_recombinase_rules(args.mge_rules))
 
-            mge_island.to_gff(
-                gff_out,
-                source_db=None,
-            )
+                mge_island.to_gff(
+                    gff_out,
+                    source_db=None,
+                )
 
-            mge_islands.setdefault(mge_island.contig, []).append(mge_island)
+                mge_islands.setdefault(mge_island.contig, []).append(mge_island)
 
     if args.genome_fasta:
         extract_mge_seqs(args.genome_fasta, mge_islands, out_prefix)

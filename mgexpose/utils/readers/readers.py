@@ -1,4 +1,4 @@
-# pylint: disable=R0903
+# pylint: disable=R0903,R0912
 
 """ Module contains various reader/parser functions """
 

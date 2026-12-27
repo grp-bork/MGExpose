@@ -55,6 +55,7 @@ class MgeRule:
         #     self.ce = 1
 
     def tn3_ce_modify(self):
+        """ docstring """
         do_modify = self.recombinase_scan and self.subfamily is not None and "tn3" in self.subfamily.lower()
         self.ce = int(do_modify) or self.ce
 
